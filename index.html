@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>LingwoPoliglota – Gra o językach i komunikacji</title>
+    <style>
+        /* --- ZMIENNE CSS (TRYB JASNY/CIEMNY) --- */
+        :root {
+            --bg-color: #f8f9fa;
+            --text-color: #212529;
+            --card-bg: #ffffff;
+            --accent-color: #4a6fa5;
+            --accent-light: #e9f0f9;
+            --border-color: #dee2e6;
+            --shadow: 0 4px 6px rgba(0,0,0,0.1);
+            --success: #28a745;
+            --danger: #dc3545;
+            --warning: #ffc107;
+            --font-main: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            --radius: 12px;
+        }
+
+        [data-theme="dark"] {
+            --bg-color: #121212;
+            --text-color: #e0e0e0;
+            --card-bg: #1e1e1e;
+            --accent-color: #7aa5d9;
+            --accent-light: #2a3a4e;
+            --border-color: #333333;
+            --shadow: 0 4px 6px rgba(0,0,0,0.5);
+        }
+
+        /* --- RESET & PODSTAWY --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+            width: 100%;
+            flex: 1;
+        }
+
+        /* --- NAGŁÓWEK --- */
+        header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+            border-bottom: 2px solid var(--border-color);
+            margin-bottom: 1.5rem;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: var(--accent-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo span {
+            font-size: 2rem;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        button {
+            cursor: pointer;
+            font-family: inherit;
+            border: none;
+            background: var(--accent-light);
+            color: var(--text-color);
+            padding: 0.6rem 1rem;
+            border-radius: var(--radius);
+            font-weight: 600;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.9rem;
+            border: 1px solid var(--border-color);
+        }
+
+        button:hover {
+            background: var(--accent-color);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        /* --- NAWIGACJA ZAKŁADEK --- */
+        .tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: 2px solid var(--border-color);
+            color: var(--text-color);
+            padding: 0.6rem 1.2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+        }
+
+        .tab-btn:hover {
+            background: var(--accent-light);
+            color: var(--text-color);
+        }
+
+        /* --- SEKCJE ZAWARTOŚCI --- */
+        .section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border-color);
+        }
+
+        h2 {
+            color: var(--accent-color);
+            margin-bottom: 1rem;
+            font-size: 1.5rem;
+        }
+
+        h3 {
+            margin-bottom: 0.8rem;
+            font-size: 1.2rem;
+        }
+
+        /* --- GRA: ZGADNIJ JĘZYK --- */
+        .game-area {
+            text-align: center;
+        }
+
+        .question-box {
+            background: var(--accent-light);
+            padding: 2rem;
+            border-radius: var(--radius);
+            margin: 1rem 0;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .answers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 0.8rem;
+            margin: 1.5rem 0;
+        }
+
+        .answer-btn {
+            padding: 1rem;
+            background: var(--card-bg);
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius);
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .answer-btn.correct {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .answer-btn.wrong {
+            background: var(--danger);
+            color: white;
+            border-color: var(--danger);
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            margin: 1rem 0;
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        /* --- TABELE I LISTY --- */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+            font-size: 0.95rem;
+        }
+
+        th, td {
+            padding: 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background: var(--accent-light);
+            font-weight: 700;
+        }
+
+        .resource-list {
+            list-style: none;
+        }
+
+        .resource-list li {
+            padding: 0.8rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .resource-list a {
+            color: var(--accent-color);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .resource-list a:hover {
+            text-decoration: underline;
+        }
+
+        .badge {
+            background: var(--accent-light);
+            padding: 0.2rem 0.6rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        /* --- CIEKAWOSTKI --- */
+        .fact-card {
+            background: var(--accent-light);
+            border-left: 5px solid var(--accent-color);
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 var(--radius) var(--radius) 0;
+        }
+
+        /* --- STOPKA --- */
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            border-top: 1px solid var(--border-color);
+            margin-top: 2rem;
+            font-size: 0.9rem;
+            color: var(--text-color);
+            opacity: 0.8;
+        }
+
+        footer a {
+            color: var(--accent-color);
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* --- RESPONSYWNOŚĆ --- */
+        @media (max-width: 600px) {
+            .logo { font-size: 1.4rem; }
+            .logo span { font-size: 1.6rem; }
+            .answers-grid { grid-template-columns: 1fr 1fr; }
+            .question-text { font-size: 1.1rem; }
+            th, td { padding: 0.5rem; font-size: 0.85rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- NAGŁÓWEK -->
+        <header>
+            <div class="logo">
+                <span>🌍</span> LingwoPoliglota
+            </div>
+            <div class="header-controls">
+                <button id="theme-toggle" aria-label="Przełącz tryb ciemny">🌙 Tryb ciemny</button>
+                <button id="music-toggle" aria-label="Włącz/wyłącz muzykę">🔊 Muzyka: WŁ</button>
+            </div>
+        </header>
+
+        <!-- NAWIGACJA -->
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="game">🎮 Gra: Zgadnij język</button>
+            <button class="tab-btn" data-tab="stats">📊 Popularność języków</button>
+            <button class="tab-btn" data-tab="communities">👥 Społeczności i grupy</button>
+            <button class="tab-btn" data-tab="resources">📚 Darmowe materiały</button>
+            <button class="tab-btn" data-tab="facts">💡 Ciekawostki</button>
+        </nav>
+
+        <!-- ZAKŁADKA 1: GRA -->
+        <section id="game" class="section active">
+            <div class="card game-area">
+                <h2>🎮 Zgadnij, w jakim języku jest to powitanie!</h2>
+                <p>Sprawdź swoją wiedzę językową. Wybierz poprawną odpowiedź.</p>
+                
+                <div class="score-board">
+                    <span>Wynik: <span id="score">0</span></span>
+                    <span>Runda: <span id="round">1</span></span>
+                </div>
+
+                <div class="question-box">
+                    <p class="question-text" id="question-text">Ładowanie pytania...</p>
+                </div>
+
+                <div class="answers-grid" id="answers-grid">
+                    <!-- Przyciski generowane przez JS -->
+                </div>
+
+                <button id="next-btn" style="display: none;">Następne pytanie ➡️</button>
+                <p id="game-feedback" style="margin-top: 1rem; font-weight: 600;"></p>
+            </div>
+        </section>
+
+        <!-- ZAKŁADKA 2: STATYSTYKI -->
+        <section id="stats" class="section">
+            <div class="card">
+                <h2>📊 Najpopularniejsze języki świata (2025)</h2>
+                <p>Dane oparte na 28. edycji <strong>Ethnologue</strong> (2025). Uwzględniono zarówno użytkowników języka ojczystego, jak i osób uczących się go jako drugi język.</p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Miejsce</th>
+                            <th>Język</th>
+                            <th>Liczba użytkowników</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1</td><td>Angielski</td><td>1,53 mld</td></tr>
+                        <tr><td>2</td><td>Chiński mandaryński</td><td>1,18 mld</td></tr>
+                        <tr><td>3</td><td>Hindi</td><td>609 mln</td></tr>
+                        <tr><td>4</td><td>Hiszpański</td><td>558 mln</td></tr>
+                        <tr><td>5</td><td>Francuski</td><td>312 mln</td></tr>
+                        <tr><td>6</td><td>Arabski (standardowy)</td><td>335 mln</td></tr>
+                        <tr><td>7</td><td>Bengalski</td><td>284 mln</td></tr>
+                        <tr><td>8</td><td>Portugalski</td><td>267 mln</td></tr>
+                        <tr><td>9</td><td>Rosyjski</td><td>253 mln</td></tr>
+                        <tr><td>10</td><td>Urdu</td><td>—</td></tr>
+                    </tbody>
+                </table>
+                <p style="font-size: 0.9rem; opacity: 0.8;">Źródło: Ethnologue, 28. edycja (2025). Angielski jest największym językiem pod względem całkowitej liczby użytkowników, głównie dzięki 1,138 mld osób posługujących się nim jako drugim językiem. Mandaryński jest największy pod względem rodzimych użytkowników (990 mln).</p>
+            </div>
+            <div class="card">
+                <h3>🌳 Rodziny językowe</h3>
+                <p>Na świecie istnieje <strong>143 rodziny językowe</strong>. Największe z nich to:</p>
+                <ul style="padding-left: 1.5rem;">
+                    <li><strong>Indoeuropejska</strong> – ponad 4,8 mld użytkowników (m.in. angielski, hiszpański, hindi)</li>
+                    <li><strong>Sino-tybetańska</strong> – chiński i języki tybetańsko-birmańskie</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ZAKŁADKA 3: SPOŁECZNOŚCI -->
+        <section id="communities" class="section">
+            <div class="card">
+                <h2>👥 Znajdź społeczność językową</h2>
+                <p>Dołącz do grup dyskusyjnych, forów i serwerów, gdzie możesz ćwiczyć języki z native speakerami i innymi polyglotami.</p>
+                <ul class="resource-list">
+                    <li>
+                        <span><strong>HYPIA</strong> – Międzynarodowe Stowarzyszenie Hiperpoliglotów</span>
+                        <a href="https://www.polyglotassociation.org/" target="_blank" rel="noopener">polyglotassociation.org</a>
+                    </li>
+                    <li>
+                        <span><strong>Polyglot Club</strong> – globalna społeczność wymiany językowej</span>
+                        <a href="https://polyglotclub.com/" target="_blank" rel="noopener">polyglotclub.com</a>
+                    </li>
+                    <li>
+                        <span><strong>r/languagelearning</strong> – subreddit dla uczących się języków</span>
+                        <a href="https://www.reddit.com/r/languagelearning/" target="_blank" rel="noopener">reddit.com/r/languagelearning</a>
+                    </li>
+                    <li>
+                        <span><strong>Forum Polyglot Conference</strong> – dyskusje i wymiana doświadczeń</span>
+                        <a href="https://forum.polyglotconference.com/" target="_blank" rel="noopener">forum.polyglotconference.com</a>
+                    </li>
+                    <li>
+                        <span><strong>Language Exchange Hub (Discord)</strong> – aktywny serwer do rozmów</span>
+                        <a href="https://disboard.org/server/..." target="_blank" rel="noopener">discord (Disboard)</a>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ZAKŁADKA 4: DARMOWE MATERIAŁY -->
+        <section id="resources" class="section">
+            <div class="card">
+                <h2>📚 Oficjalne i darmowe materiały do nauki</h2>
+                <p>Wyselekcjonowane zasoby od ministerstw, instytucji i fundacji. Wszystkie linki prowadzą do zweryfikowanych, darmowych treści.</p>
+                <ul class="resource-list">
+                    <li>
+                        <span><strong>Online Language Support (OLS)</strong> – Komisja Europejska, 29 języków, poziomy A1/A2</span>
+                        <a href="https://academy.europa.eu/courses/learn-language-basics-with-online-language-support/view/" target="_blank" rel="noopener">academy.europa.eu</a>
+                    </li>
+                    <li>
+                        <span><strong>Global Chinese Learning Platform</strong> – Ministerstwo Edukacji Chin</span>
+                        <a href="https://global.chinese-learning.cn/" target="_blank" rel="noopener">global.chinese-learning.cn</a>
+                    </li>
+                    <li>
+                        <span><strong>Goethe-Institut: „Mein Weg nach Deutschland”</strong> – darmowe ćwiczenia z niemieckiego (A1-B2)</span>
+                        <a href="https://www.goethe.de/en/spr/mig/vuu/mev.html" target="_blank" rel="noopener">goethe.de</a>
+                    </li>
+                    <li>
+                        <span><strong>Japan Foundation</strong> – darmowe materiały do nauki japońskiego</span>
+                        <a href="https://www.jpf.go.jp/e/project/japanese/education/resource/" target="_blank" rel="noopener">jpf.go.jp</a>
+                    </li>
+                    <li>
+                        <span><strong>NHK World – Learn Japanese</strong> – lekcje i seriale z napisami</span>
+                        <a href="https://www.nhk.or.jp/lesson/" target="_blank" rel="noopener">nhk.or.jp/lesson</a>
+                    </li>
+                    <li>
+                        <span><strong>FRED</strong> – platforma do nauki francuskiego (rząd francuski)</span>
+                        <a href="https://www.franceducation.fr/" target="_blank" rel="noopener">franceducation.fr</a>
+                    </li>
+                    <li>
+                        <span><strong>Materiały do nauki polskiego</strong> – rządowe zasoby (UJ, MSWiA)</span>
+                        <a href="https://www.gov.pl/web/udsc/materialy-dydaktyczne-do-nauki-jezyka-polskiego" target="_blank" rel="noopener">gov.pl</a>
+                    </li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ZAKŁADKA 5: CIEKAWOSTKI -->
+        <section id="facts" class="section">
+            <div class="card">
+                <h2>💡 Ciekawostki językowe</h2>
+                <div class="fact-card">
+                    <strong>🇵🇱 Polski jest językiem fleksyjnym.</strong> Oznacza to, że końcówki wyrazów zmieniają się w zależności od przypadku, liczby i rodzaju. To dlatego polska gramatyka bywa wyzwaniem dla obcokrajowców.
+                </div>
+                <div class="fact-card">
+                    <strong>🗣️ Na świecie istnieje około 7 159 języków.</strong> Spośród nich 143 to rodziny językowe. Największa rodzina – indoeuropejska – obejmuje ponad 4,8 miliarda ludzi.
+                </div>
+                <div class="fact-card">
+                    <strong>🧠 Hiperpoligloci</strong> to osoby władające co najmniej sześcioma językami. HYPIA zrzesza takich ludzi z całego świata – wśród nich są dyplomaci, lingwiści i tłumacze.
+                </div>
+                <div class="fact-card">
+                    <strong>🏴󠁧󠁢󠁷󠁬󠁳󠁿 Język walijski</strong> ma słowo "hiraeth", które nie ma dokładnego odpowiednika w innych językach. Oznacza tęsknotę za domem, ale z nutą żalu i poczucia straty.
+                </div>
+                <div class="fact-card">
+                    <strong>🔤 Alfabet</strong> – na świecie używa się ponad 100 różnych systemów pisma. Najpopularniejsze to alfabet łaciński, cyrylica, alfabet arabski i pismo chińskie.
+                </div>
+            </div>
+        </section>
+
+        <!-- STOPKA -->
+        <footer>
+            <p>Gra stworzona przez <strong>Damian Kita</strong> – <a href="https://linktr.ee/kitadamian" target="_blank" rel="noopener">linktr.ee/kitadamian</a></p>
+            <p style="font-size: 0.8rem; margin-top: 0.5rem;">Dane źródłowe: Ethnologue (28. edycja, 2025), HYPIA, Komisja Europejska (OLS), Goethe-Institut, Ministerstwo Edukacji Chin, Japan Foundation.</p>
+        </footer>
+    </div>
+
+    <!-- SKRYPTY -->
+    <script>
+        // --- DANE DO GRY ---
+        const questions = [
+            { text: "„Hello” – w jakim języku?", answers: ["Angielski", "Hiszpański", "Francuski", "Niemiecki"], correct: 0 },
+            { text: "„Hola” – w jakim języku?", answers: ["Włoski", "Hiszpański", "Portugalski", "Francuski"], correct: 1 },
+            { text: "„Bonjour” – w jakim języku?", answers: ["Francuski", "Niemiecki", "Angielski", "Włoski"], correct: 0 },
+            { text: "„Cześć” – w jakim języku?", answers: ["Polski", "Czeski", "Słowacki", "Ukraiński"], correct: 0 },
+            { text: "„Guten Tag” – w jakim języku?", answers: ["Niemiecki", "Holenderski", "Duński", "Szwedzki"], correct: 0 },
+            { text: "„こんにちは” (Konnichiwa) – w jakim języku?", answers: ["Chiński", "Japoński", "Koreański", "Tajski"], correct: 1 },
+            { text: "„Olá” – w jakim języku?", answers: ["Hiszpański", "Portugalski", "Włoski", "Rumuński"], correct: 1 },
+            { text: "„Привет” (Privet) – w jakim języku?", answers: ["Rosyjski", "Ukraiński", "Bułgarski", "Serbski"], correct: 0 },
+            { text: "„안녕하세요” (Annyeonghaseyo) – w jakim języku?", answers: ["Japoński", "Chiński", "Koreański", "Wietnamski"], correct: 2 },
+            { text: "„مرحبا” (Marhaba) – w jakim języku?", answers: ["Arabski", "Perski", "Turecki", "Hebrajski"], correct: 0 }
+        ];
+
+        // --- ZMIENNE STANU ---
+        let currentQuestion = 0;
+        let score = 0;
+        let round = 1;
+        let answered = false;
+        let musicPlaying = false;
+        let audioCtx = null;
+        let musicOscillator = null;
+        let musicGain = null;
+
+        // --- ELEMENTY DOM ---
+        const questionText = document.getElementById('question-text');
+        const answersGrid = document.getElementById('answers-grid');
+        const nextBtn = document.getElementById('next-btn');
+        const scoreSpan = document.getElementById('score');
+        const roundSpan = document.getElementById('round');
+        const feedback = document.getElementById('game-feedback');
+        const themeToggle = document.getElementById('theme-toggle');
+        const musicToggle = document.getElementById('music-toggle');
+
+        // --- FUNKCJE GRY ---
+        function loadQuestion() {
+            answered = false;
+            feedback.textContent = '';
+            nextBtn.style.display = 'none';
+            const q = questions[currentQuestion % questions.length];
+            questionText.textContent = q.text;
+            answersGrid.innerHTML = '';
+            q.answers.forEach((answer, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'answer-btn';
+                btn.textContent = answer;
+                btn.addEventListener('click', () => selectAnswer(index, btn));
+                answersGrid.appendChild(btn);
+            });
+            roundSpan.textContent = round;
+        }
+
+        function selectAnswer(index, btn) {
+            if (answered) return;
+            answered = true;
+            const q = questions[currentQuestion % questions.length];
+            const allBtns = answersGrid.querySelectorAll('.answer-btn');
+            
+            allBtns.forEach((b, i) => {
+                b.disabled = true;
+                if (i === q.correct) {
+                    b.classList.add('correct');
+                } else if (i === index) {
+                    b.classList.add('wrong');
+                }
+            });
+
+            if (index === q.correct) {
+                score++;
+                scoreSpan.textContent = score;
+                feedback.textContent = '✅ Poprawnie!';
+                feedback.style.color = 'var(--success)';
+                playSound('correct');
+            } else {
+                feedback.textContent = '❌ Niestety, to nie ten język.';
+                feedback.style.color = 'var(--danger)';
+                playSound('wrong');
+            }
+
+            nextBtn.style.display = 'inline-flex';
+            currentQuestion++;
+            round++;
+        }
+
+        nextBtn.addEventListener('click', () => {
+            loadQuestion();
+        });
+
+        // --- DŹWIĘK (Web Audio API) ---
+        function playSound(type) {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                
+                if (type === 'correct') {
+                    osc.frequency.value = 523.25; // C5
+                    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+                } else {
+                    osc.frequency.value = 200; // niski ton
+                    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+                }
+                
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.3);
+            } catch (e) {
+                console.warn('Audio context error:', e);
+            }
+        }
+
+        // --- MUZYKA W TLE (prosta melodia generowana) ---
+        function startMusic() {
+            if (musicPlaying) return;
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                musicOscillator = audioCtx.createOscillator();
+                musicGain = audioCtx.createGain();
+                musicOscillator.type = 'sine';
+                musicOscillator.frequency.value = 220; // A3
+                musicGain.gain.value = 0.05; // bardzo cicho
+                musicOscillator.connect(musicGain);
+                musicGain.connect(audioCtx.destination);
+                musicOscillator.start();
+                musicPlaying = true;
+                musicToggle.textContent = '🔇 Muzyka: WYŁ';
+            } catch (e) {
+                console.warn('Music error:', e);
+            }
+        }
+
+        function stopMusic() {
+            if (!musicPlaying || !musicOscillator) return;
+            try {
+                musicOscillator.stop();
+                musicOscillator.disconnect();
+                musicGain.disconnect();
+                musicPlaying = false;
+                musicToggle.textContent = '🔊 Muzyka: WŁ';
+            } catch (e) {
+                console.warn('Music stop error:', e);
+            }
+        }
+
+        musicToggle.addEventListener('click', () => {
+            if (musicPlaying) {
+                stopMusic();
+            } else {
+                startMusic();
+            }
+        });
+
+        // --- TRYB CIEMNY ---
+        themeToggle.addEventListener('click', () => {
+            const html = document.documentElement;
+            const isDark = html.getAttribute('data-theme') === 'dark';
+            if (isDark) {
+                html.removeAttribute('data-theme');
+                themeToggle.textContent = '🌙 Tryb ciemny';
+            } else {
+                html.setAttribute('data-theme', 'dark');
+                themeToggle.textContent = '☀️ Tryb jasny';
+            }
+        });
+
+        // --- NAWIGACJA ZAKŁADEK ---
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                btn.classList.add('active');
+                const tabId = btn.getAttribute('data-tab');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        // --- INICJALIZACJA ---
+        loadQuestion();
+        
+        // Opcjonalnie: automatyczne włączenie muzyki po pierwszym kliknięciu (wymagane przez przeglądarki)
+        document.body.addEventListener('click', function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            // Nie włączamy automatycznie muzyki, tylko przygotowujemy kontekst
+        }, { once: true });
+    </script>
+</body>
+</html>
